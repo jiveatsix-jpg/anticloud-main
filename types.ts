@@ -6,6 +6,7 @@ export enum ItemType {
   Music = 'MUSIC',
   Counter = 'COUNTER',
   Timer = 'TIMER',
+  Clock = 'CLOCK',
   File = 'FILE',
   Checkbox = 'CHECKBOX',
   PlainText = 'PLAIN_TEXT',

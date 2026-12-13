@@ -25,6 +25,7 @@ export const useAssets = () => {
   const [activeTextboxKey, setActiveTextboxKey] = useState<TextboxCollectionKey>('x1');
   const [activeCounterKey, setActiveCounterKey] = useState<TitleCollectionKey>('x1');
   const [activeTimerKey, setActiveTimerKey] = useState<TitleCollectionKey>('x1');
+  const [activeClockKey, setActiveClockKey] = useState<TitleCollectionKey>('x1');
   const [activeCheckboxKey, setActiveCheckboxKey] = useState<TitleCollectionKey>('x1');
   const [activePlainTextKey, setActivePlainTextKey] = useState<TitleCollectionKey>('x1');
   const [activePixelKey, setActivePixelKey] = useState<string>('C1');
@@ -102,6 +103,8 @@ export const useAssets = () => {
     setActiveCounterKey,
     activeTimerKey,
     setActiveTimerKey,
+    activeClockKey,
+    setActiveClockKey,
     activeCheckboxKey,
     setActiveCheckboxKey,
     activePlainTextKey,

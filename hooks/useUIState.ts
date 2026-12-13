@@ -10,6 +10,7 @@ export type ModalState =
   | 'addSprite'
   | 'addCounter'
   | 'addTimer'
+  | 'addClock'
   | 'addFile'
   | 'addCheckbox'
   | 'addPlainText'

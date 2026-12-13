@@ -33,6 +33,7 @@ const LayersModal: React.FC<LayersModalProps> = ({
       case ItemType.Sprite: return `Sprite: ${item.id.split('_')[1] || 'Animación'}`;
       case ItemType.Counter: return `Contador: ${item.counterValue}`;
       case ItemType.Timer: return `Temporizador: ${item.text}`;
+      case ItemType.Clock: return `Reloj: ${item.text}`;
       case ItemType.File: return `Archivo: ${item.fileName}`;
       case ItemType.Checkbox: return `Tarea: ${item.text.substring(0, 15)}...`;
       case ItemType.PlainText: return `Texto: ${item.text.substring(0, 15)}...`;

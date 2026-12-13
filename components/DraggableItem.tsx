@@ -497,6 +497,23 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
     }
   }, [item.type, item.isTimerRunning, onUpdate]);
 
+  const formatClockTime = (date: Date) => {
+    const pad = (n: number) => n.toString().padStart(2, '0');
+    return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  };
+
+  useEffect(() => {
+    if (item.type === ItemType.Clock) {
+      const intervalId = setInterval(() => {
+        onUpdate({
+          ...itemRef.current,
+          text: formatClockTime(new Date())
+        });
+      }, 1000);
+      return () => clearInterval(intervalId);
+    }
+  }, [item.type, onUpdate]);
+
   const handleTimerToggle = () => {
     onUpdate({ ...item, isTimerRunning: !item.isTimerRunning });
   };
@@ -529,7 +546,7 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
 
   const isFrameItem = item.type === ItemType.Frame;
 
-  const isTextEditable = (item.type === ItemType.Title || item.type === ItemType.Textbox || item.type === ItemType.Counter || item.type === ItemType.Timer || item.type === ItemType.File || item.type === ItemType.Checkbox || item.type === ItemType.PlainText || item.type === ItemType.Box) && !isFrameItem;
+  const isTextEditable = (item.type === ItemType.Title || item.type === ItemType.Textbox || item.type === ItemType.Counter || item.type === ItemType.Timer || item.type === ItemType.Clock || item.type === ItemType.File || item.type === ItemType.Checkbox || item.type === ItemType.PlainText || item.type === ItemType.Box) && !isFrameItem;
   const isMusicItem = item.type === ItemType.Music;
   const isCounterItem = item.type === ItemType.Counter;
   const isTimerItem = item.type === ItemType.Timer;

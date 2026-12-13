@@ -94,7 +94,12 @@ export const useBoardActions = ({
       const initialX = (centerX - boardRect.left) / zoom - (finalWidth / 2);
       const initialY = (centerY - boardRect.top) / zoom - (finalHeight / 2);
       
-      const defaultText = type === ItemType.Counter ? '0' : (type === ItemType.Timer ? '00:00' : (type === ItemType.File ? 'Archivo' : (type === ItemType.Checkbox ? '' :(type === ItemType.PlainText ? 'Texto' : (type === ItemType.Pixel || type === ItemType.Sprite ? '' : '¡Edítame!')))));
+      const formatClockTime = (date: Date) => {
+        const pad = (n: number) => n.toString().padStart(2, '0');
+        return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+      };
+
+      const defaultText = type === ItemType.Counter ? '0' : (type === ItemType.Timer ? '00:00' : (type === ItemType.Clock ? formatClockTime(new Date()) : (type === ItemType.File ? 'Archivo' : (type === ItemType.Checkbox ? '' :(type === ItemType.PlainText ? 'Texto' : (type === ItemType.Pixel || type === ItemType.Sprite ? '' : '¡Edítame!'))))));
 
       const newItem: BoardItem = {
         id: `item_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
@@ -114,7 +119,7 @@ export const useBoardActions = ({
         fileContent: type === ItemType.File ? '' : undefined,
         checked: type === ItemType.Checkbox ? false : undefined,
         textColor: type === ItemType.PlainText ? '#FFFFFF' : '#000000',
-        fontFamily: (type === ItemType.Title || type === ItemType.Textbox || type === ItemType.Counter || type === ItemType.Timer || type === ItemType.PlainText || type === ItemType.Box || type === ItemType.Music) ? FONT_FACES[1] : FONT_FACES[0],
+        fontFamily: (type === ItemType.Title || type === ItemType.Textbox || type === ItemType.Counter || type === ItemType.Timer || type === ItemType.Clock || type === ItemType.PlainText || type === ItemType.Box || type === ItemType.Music) ? FONT_FACES[1] : FONT_FACES[0],
         fontSize: 24,
         textShadow: type !== ItemType.PlainText,
         textShadowColor: '#FFFFFF',
@@ -358,6 +363,10 @@ export const useBoardActions = ({
     setActiveModal('addTimer');
   }, [setActiveModal]);
 
+  const handleAddClock = useCallback(() => {
+    setActiveModal('addClock');
+  }, [setActiveModal]);
+
   const handleAddFile = useCallback(() => {
     setActiveModal('addFile');
   }, [setActiveModal]);
@@ -393,6 +402,7 @@ export const useBoardActions = ({
     handleAddItem,
     handleAddCounter,
     handleAddTimer,
+    handleAddClock,
     handleAddFile,
     handleAddCheckbox,
     handleAddPlainText,

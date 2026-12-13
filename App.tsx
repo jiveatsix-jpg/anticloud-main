@@ -63,6 +63,7 @@ const App: React.FC = () => {
     activeTitleKey, setActiveTitleKey, activeTextboxKey, setActiveTextboxKey,
     activeCounterKey, setActiveCounterKey,
     activeTimerKey, setActiveTimerKey,
+    activeClockKey, setActiveClockKey,
     activeCheckboxKey, setActiveCheckboxKey,
     activePlainTextKey, setActivePlainTextKey,
     activePixelKey, setActivePixelKey, activeSpriteKey, setActiveSpriteKey,
@@ -147,7 +148,7 @@ const App: React.FC = () => {
   const canvasHeight = 20000;
 
   const {
-    handleAddItem, handleAddCounter, handleAddTimer, handleAddFile, handleAddCheckbox, handleAddPlainText, handleAddBox, handleAddFrame, handleBatchAddItems, handleDuplicateSelected, handleDeleteSelected, handleCopySelected,
+    handleAddItem, handleAddCounter, handleAddTimer, handleAddClock, handleAddFile, handleAddCheckbox, handleAddPlainText, handleAddBox, handleAddFrame, handleBatchAddItems, handleDuplicateSelected, handleDeleteSelected, handleCopySelected,
     handlePaste, handleBackgroundFileChange, handleSaveAssetImages,
     handleScreenshot, handleStartEditItem
   } = useBoardActions({
@@ -590,6 +591,7 @@ const App: React.FC = () => {
         handleUngroupItems={handleUngroupItems}
         handleAddCounter={handleAddCounter}
         handleAddTimer={handleAddTimer}
+        handleAddClock={handleAddClock}
         handleAddFile={handleAddFile}
         handleAddCheckbox={handleAddCheckbox}
         handleAddPlainText={handleAddPlainText}
@@ -640,6 +642,20 @@ const App: React.FC = () => {
             isTimerRunning: false,
             text: '00:00'
           })}
+          onEditImages={(key) => setActiveModal({ type: 'editTitleImages', key: key as TitleCollectionKey })}
+        />
+      )}
+
+      {activeModal === 'addClock' && (
+        <AddElementModal
+          title="Añadir Reloj"
+          onClose={() => setActiveModal(null)}
+          images={titleImages[activeClockKey]}
+          showCollectionSelector={true}
+          collectionKeys={['x1/2', 'x1']}
+          activeCollectionKey={activeClockKey}
+          onCollectionChange={(key) => setActiveClockKey(key as TitleCollectionKey)}
+          onAdd={(imageUrl) => handleAddItemWithLog(ItemType.Clock, imageUrl)}
           onEditImages={(key) => setActiveModal({ type: 'editTitleImages', key: key as TitleCollectionKey })}
         />
       )}

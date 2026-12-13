@@ -48,6 +48,7 @@ export const SmartphoneIcon = () => <svg {...iconProps}><rect x="5" y="2" width=
 export const CounterIcon = () => <svg {...iconProps}><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><path d="M8 7v10M12 7v10M16 7v10" /></svg>;
 export const MusicIcon = () => <svg {...iconProps}><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>;
 export const TimerIcon = () => <svg {...iconProps}><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="M20 12h2"></path><path d="M2 12h2"></path></svg>;
+export const ClockIcon = () => <svg {...iconProps}><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
 export const PlayIcon = () => <svg {...iconProps}><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>;
 export const PauseIcon = () => <svg {...iconProps}><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>;
 export const ResetIcon = () => <svg {...iconProps}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><polyline points="3 3 3 8 8 8"></polyline></svg>;

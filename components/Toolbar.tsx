@@ -5,7 +5,7 @@ import {
   MusicIcon, LayersIcon, SettingsIcon, GridIcon, PaletteIcon, CameraIcon,
   CropIcon, FullscreenIcon, BoardPrevIcon, BoardNextIcon, SmartphoneIcon,
   SelectIcon, DuplicateIcon, DeleteIcon, CopyIcon, PasteIcon, HelpIcon,
-  CounterIcon, TimerIcon, FileIcon, CheckboxIcon, TextIcon, SuggestionIcon, XIcon,
+  CounterIcon, TimerIcon, ClockIcon, FileIcon, CheckboxIcon, TextIcon, SuggestionIcon, XIcon,
   ChevronDownIcon, FrameIcon
 } from './Icons';
 
@@ -39,6 +39,7 @@ interface ToolbarProps {
   handleUngroupItems: (ids: string[]) => void;
   handleAddCounter: () => void;
   handleAddTimer: () => void;
+  handleAddClock: () => void;
   handleAddFile: () => void;
   handleAddCheckbox: () => void;
   handleAddPlainText: () => void;
@@ -80,6 +81,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
   handleUngroupItems,
   handleAddCounter,
   handleAddTimer,
+  handleAddClock,
   handleAddFile,
   handleAddCheckbox,
   handleAddPlainText,
@@ -187,6 +189,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
               <div className="h-0.5 bg-slate-800 my-1" />
               <MenuItem icon={<CounterIcon />} label="Contador" onClick={handleAddCounter} color="bg-rose-600" title="Agrega un contador numérico que podés incrementar o decrementar." />
               <MenuItem icon={<TimerIcon />} label="Temporizador" onClick={handleAddTimer} color="bg-orange-600" title="Agrega un temporizador con cronómetro o cuenta regresiva." />
+              <MenuItem icon={<ClockIcon />} label="Reloj" onClick={handleAddClock} color="bg-cyan-600" title="Agrega un reloj que muestra la hora actual del sistema, actualizada cada segundo." />
               <MenuItem icon={<FileIcon />} label="Archivo" onClick={handleAddFile} color="bg-slate-600" title="Agrega una nota de texto con formato de archivo." />
               <MenuItem icon={<CheckboxIcon />} label="Checkbox" onClick={handleAddCheckbox} color="bg-emerald-600" title="Agrega una casilla de verificación (tarea con tilde)." />
               <MenuItem icon={<TextIcon />} label="Texto Plano" onClick={handleAddPlainText} color="bg-zinc-600" title="Agrega texto simple, sin caja ni fondo." />
