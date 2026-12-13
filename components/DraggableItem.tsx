@@ -49,6 +49,7 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
   const [isEditingText, setIsEditingText] = useState(false);
   const [activeFragmentIndex, setActiveFragmentIndex] = useState<number | null>(null);
   const [isResizing, setIsResizing] = useState(false);
+  const [showChordDiagram, setShowChordDiagram] = useState(false);
   const [isDraggingText, setIsDraggingText] = useState(false);
   const [wasSaved, setWasSaved] = useState(false);
   const isInInventory = inventory.some(i => i.id === item.id);
@@ -788,12 +789,7 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
             transform: `translate(${item.textOffsetX || 0}px, ${item.textOffsetY || 0}px)`
           }}
         >
-          <div className={`flex items-center ${isMusicItem && item.chordDiagram ? 'flex-col' : ''} ${isEditingText || item.text || (item.textFragments && item.textFragments.length > 0) ? 'gap-2' : ''}`}>
-            {isMusicItem && item.chordDiagram && (
-              <div className="pointer-events-none w-16 bg-white/90 p-1 pixel-content-box">
-                <ChordDiagram data={item.chordDiagram} color="#000000" bgColor="#FFFFFF" />
-              </div>
-            )}
+          <div className={`flex items-center ${isEditingText || item.text || (item.textFragments && item.textFragments.length > 0) ? 'gap-2' : ''}`}>
             {isCheckboxItem && (
               <div
                 className={`w-6 h-6 border-2 border-current flex items-center justify-center cursor-pointer pointer-events-auto bg-white/10`}
@@ -964,16 +960,31 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
         </>
       )}
       {isMusicItem && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            onEditChordDiagram(item);
-          }}
-          className={`absolute -top-3 -right-3 z-20 pixel-button p-1 transition-opacity pointer-events-auto ${controlClasses}`}
-          title={item.chordDiagram ? "Editar Diagrama de Acorde" : "Crear Diagrama de Acorde"}
-        >
-          <ChordDiagramIcon />
-        </button>
+        <div className={`absolute -top-3 -right-3 z-20 transition-opacity pointer-events-auto ${controlClasses}`}>
+          {showChordDiagram && item.chordDiagram && (
+            <div
+              className="absolute bottom-full right-0 mb-1 w-16 bg-white/90 p-1 pixel-content-box cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                onEditChordDiagram(item);
+              }}
+              title="Editar Diagrama de Acorde"
+            >
+              <ChordDiagram data={item.chordDiagram} color="#000000" bgColor="#FFFFFF" />
+            </div>
+          )}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              if (item.chordDiagram) setShowChordDiagram((v) => !v);
+              else onEditChordDiagram(item);
+            }}
+            className="pixel-button p-1"
+            title={item.chordDiagram ? (showChordDiagram ? "Ocultar Diagrama de Acorde" : "Ver Diagrama de Acorde") : "Crear Diagrama de Acorde"}
+          >
+            <ChordDiagramIcon />
+          </button>
+        </div>
       )}
     </div>
   );
