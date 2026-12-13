@@ -1,9 +1,10 @@
 import React from 'react';
 import { ModalState } from '../hooks/useUIState';
+import { Board } from '../types';
 import {
   PlusIcon, TitleIcon, TextboxIcon, PixelIcon, SpriteIcon, SparklesIcon,
   MusicIcon, LayersIcon, SettingsIcon, GridIcon, PaletteIcon, CameraIcon,
-  CropIcon, FullscreenIcon, BoardPrevIcon, BoardNextIcon, SmartphoneIcon,
+  CropIcon, FullscreenIcon, BoardNextIcon, SmartphoneIcon,
   SelectIcon, DuplicateIcon, DeleteIcon, CopyIcon, PasteIcon, HelpIcon,
   CounterIcon, TimerIcon, ClockIcon, FileIcon, CheckboxIcon, TextIcon, SuggestionIcon, XIcon,
   ChevronDownIcon, FrameIcon
@@ -26,6 +27,7 @@ interface ToolbarProps {
   setIsSelectingArea: React.Dispatch<React.SetStateAction<boolean>>;
   activeBoardIndex: number;
   boardsCount: number;
+  boards: Board[];
   setActiveBoardIndex: React.Dispatch<React.SetStateAction<number>>;
   handleRemoveBoard: (index: number) => void;
   isMultiSelectMode: boolean;
@@ -68,6 +70,7 @@ const Toolbar: React.FC<ToolbarProps> = ({
   setIsSelectingArea,
   activeBoardIndex,
   boardsCount,
+  boards,
   setActiveBoardIndex,
   handleRemoveBoard,
   isMultiSelectMode,
@@ -136,27 +139,32 @@ const Toolbar: React.FC<ToolbarProps> = ({
             <ChevronDownIcon />
           </button>
           {activeCategory === 'boards' && (
-            <div className="absolute top-full left-0 mt-1 pixel-panel min-w-[200px] flex flex-col p-1 z-[var(--z-toolbar-dropdown)]">
-              <div className="flex items-center justify-between p-2 border-b-2 border-slate-800 mb-1">
-                <button
-                  onClick={() => setActiveBoardIndex(prev => Math.max(0, prev - 1))}
-                  disabled={activeBoardIndex === 0}
-                  title="Va a la pizarra anterior."
-                  className="pixel-button p-1 bg-indigo-600 disabled:opacity-50"
-                >
-                  <BoardPrevIcon />
-                </button>
+            <div className="absolute top-full left-0 mt-1 pixel-panel min-w-[224px] flex flex-col p-1 z-[var(--z-toolbar-dropdown)]">
+              <div className="px-2 pt-1 pb-2 border-b-2 border-slate-800 mb-1">
                 <span className="text-white font-mono text-xs">
-                  {activeBoardIndex + 1} / {boardsCount}
+                  Pizarra {activeBoardIndex + 1} / {boardsCount}
                 </span>
-                <button
-                  onClick={() => setActiveBoardIndex(prev => Math.min(boardsCount - 1, prev + 1))}
-                  disabled={activeBoardIndex === boardsCount - 1}
-                  title="Va a la pizarra siguiente."
-                  className="pixel-button p-1 bg-indigo-600 disabled:opacity-50"
-                >
-                  <BoardNextIcon />
-                </button>
+                <div className="grid grid-cols-4 gap-1 mt-1.5 max-h-40 overflow-y-auto">
+                  {boards.map((board, i) => (
+                    <button
+                      key={board.id}
+                      onClick={() => {
+                        setActiveBoardIndex(i);
+                        setActiveCategory(null);
+                      }}
+                      title={`Ir a la pizarra ${i + 1}.`}
+                      className={`pixel-button relative w-12 h-12 p-0 overflow-hidden bg-cover bg-center ${i === activeBoardIndex ? 'border-indigo-400' : ''}`}
+                      style={{
+                        backgroundImage: board.backgroundUrl ? `url(${board.backgroundUrl})` : undefined,
+                        backgroundColor: board.backgroundUrl ? undefined : (board.backgroundColor || '#1e293b'),
+                      }}
+                    >
+                      <span className="absolute bottom-0 right-0 bg-black/70 text-white text-[9px] font-mono px-1 leading-tight">
+                        {i + 1}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
               <MenuItem icon={<PlusIcon />} label="Nueva Pizarra" onClick={() => setActiveModal('newBoard')} color="bg-green-600" title="Crea una pizarra nueva y en blanco, eligiendo primero su tamaño." />
               <MenuItem icon={<SettingsIcon />} label="Ajustes de Pizarra" onClick={() => setActiveModal('boardSettings')} color="bg-indigo-700" title="Abre la configuración de la pizarra actual." />

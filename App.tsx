@@ -578,6 +578,7 @@ const App: React.FC = () => {
         setIsSelectingArea={setIsSelectingArea}
         activeBoardIndex={activeBoardIndex}
         boardsCount={boards.length}
+        boards={boards}
         setActiveBoardIndex={setActiveBoardIndex}
         handleRemoveBoard={handleRemoveBoard}
         isMultiSelectMode={isMultiSelectMode}
