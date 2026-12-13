@@ -9,6 +9,7 @@ import EditImagesModal from './components/EditImagesModal';
 import TextEditModal from './components/TextEditModal';
 import FrameEditModal from './components/FrameEditModal';
 import NotesModal from './components/NotesModal';
+import ChordDiagramEditorModal from './components/ChordDiagramEditorModal';
 import BoardSettingsModal from './components/BoardSettingsModal';
 import NewBoardModal from './components/NewBoardModal';
 import SaveSlotsModal from './components/SaveSlotsModal';
@@ -25,6 +26,7 @@ import {
 import Modal from './components/Modal';
 import Toolbar from './components/Toolbar';
 import BoardCanvas from './components/BoardCanvas';
+import { getChordShape } from './data/chordShapes';
 
 import { useBoards } from './hooks/useBoards';
 import { useAssets } from './hooks/useAssets';
@@ -81,6 +83,7 @@ const App: React.FC = () => {
     clipboard, setClipboard, activeCategory, handleCategoryEnter, handleCategoryLeave,
     activeModal, setActiveModal, editingItem, setEditingItem,
     notesItem, setNotesItem,
+    chordDiagramItem, setChordDiagramItem,
     inventory, setInventory,
     activeThemeIndex, setActiveThemeIndex, isTutorialActive, setIsTutorialActive,
     tutorialStep, setTutorialStep,
@@ -522,6 +525,7 @@ const App: React.FC = () => {
         handleDuplicateItem={handleDuplicateItem}
         handleStartEditItem={handleStartEditItem}
         handleOpenNotes={setNotesItem}
+        handleEditChordDiagram={setChordDiagramItem}
         handleSendItemToBack={handleSendItemToBack}
         onToggleInventory={toggleInventory}
         inventory={inventory}
@@ -784,7 +788,8 @@ const App: React.FC = () => {
               textColor: color,
               textShadowColor: shadowColor,
               textShadow: true,
-              boxFilter
+              boxFilter,
+              chordDiagram: getChordShape(chordName)
             });
             setActiveModal(null);
           }}
@@ -803,7 +808,8 @@ const App: React.FC = () => {
                 text: chord.name,
                 textColor: chord.color,
                 textShadowColor: chord.shadowColor,
-                textShadow: true
+                textShadow: true,
+                chordDiagram: getChordShape(chord.name)
               }
             }));
             handleBatchAddItems(items);
@@ -948,6 +954,17 @@ const App: React.FC = () => {
           onSave={(updated) => {
             handleUpdateItem(updated, selectedItemIds);
             setNotesItem(null);
+          }}
+        />
+      )}
+
+      {chordDiagramItem && (
+        <ChordDiagramEditorModal
+          item={chordDiagramItem}
+          onClose={() => setChordDiagramItem(null)}
+          onSave={(diagram) => {
+            handleUpdateItem({ ...chordDiagramItem, chordDiagram: diagram }, selectedItemIds);
+            setChordDiagramItem(null);
           }}
         />
       )}

@@ -21,6 +21,13 @@ export interface TextFragment {
   hasShadow?: boolean;
 }
 
+export interface ChordDiagramData {
+  // 6 entries, index 0 = low E string ... index 5 = high E string (standard low-to-high order).
+  frets: (number | 'x')[]; // absolute fret number from the nut (0 = open string), or 'x' = muted/not played
+  fingers?: (number | null)[]; // 6 entries, 1-4 = which finger, null = none/open/muted
+  barre?: { fret: number; fromString: number; toString: number }; // string indices 0-5, inclusive range
+}
+
 export interface BoardItem {
   id: string;
   type: ItemType;
@@ -71,6 +78,7 @@ export interface BoardItem {
   secondaryBoxFilter?: string;
   animationHueFilters?: string[];
   editingFragmentIndex?: number;
+  chordDiagram?: ChordDiagramData;
 }
 
 export type ConnectionSide = 'top' | 'right' | 'bottom' | 'left';

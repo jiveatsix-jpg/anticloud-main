@@ -50,6 +50,7 @@ export const useUIState = () => {
   const [activeModal, setActiveModal] = useState<ModalState>(null);
   const [editingItem, setEditingItem] = useState<BoardItem | null>(null);
   const [notesItem, setNotesItem] = useState<BoardItem | null>(null);
+  const [chordDiagramItem, setChordDiagramItem] = useState<BoardItem | null>(null);
   const [inventory, setInventory] = useState<BoardItem[]>([]);
   const [activeThemeIndex, setActiveThemeIndex] = useState(0);
   const [isTutorialActive, setIsTutorialActive] = useState(false);
@@ -130,6 +131,7 @@ export const useUIState = () => {
     activeModal, setActiveModal,
     editingItem, setEditingItem,
     notesItem, setNotesItem,
+    chordDiagramItem, setChordDiagramItem,
     inventory, setInventory,
     activeThemeIndex, setActiveThemeIndex,
     isTutorialActive, setIsTutorialActive,

@@ -19,6 +19,7 @@ interface BoardCanvasProps {
   handleDuplicateItem: (id: string) => void;
   handleStartEditItem: (item: BoardItem, fragmentIndex?: number) => void;
   handleOpenNotes: (item: BoardItem) => void;
+  handleEditChordDiagram: (item: BoardItem) => void;
   handleSendItemToBack: (id: string) => void;
   onToggleInventory: (item: BoardItem) => void;
   inventory: BoardItem[];
@@ -58,6 +59,7 @@ const BoardCanvas: React.FC<BoardCanvasProps> = ({
   handleDuplicateItem,
   handleStartEditItem,
   handleOpenNotes,
+  handleEditChordDiagram,
   handleSendItemToBack,
   onToggleInventory,
   inventory,
@@ -305,6 +307,7 @@ const BoardCanvas: React.FC<BoardCanvasProps> = ({
               onDuplicate={handleDuplicateItem}
               onEdit={handleStartEditItem}
               onOpenNotes={handleOpenNotes}
+              onEditChordDiagram={handleEditChordDiagram}
               hasOutgoingConnections={outgoing.has(item.id)}
               onSendToBack={handleSendItemToBack}
               onToggleInventory={onToggleInventory}

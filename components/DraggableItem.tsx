@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { BoardItem, ItemType } from '../types';
-import { DeleteIcon, EditIcon, DuplicateIcon, SendToBackIcon, DpadUpIcon, DpadDownIcon, DpadLeftIcon, DpadRightIcon, PlayIcon, PauseIcon, ResetIcon, CopyIcon, PasteIcon, DownloadIcon, FileIcon, LinkIcon, CheckboxIcon, PaletteIcon, NotesIcon } from './Icons';
+import { DeleteIcon, EditIcon, DuplicateIcon, SendToBackIcon, DpadUpIcon, DpadDownIcon, DpadLeftIcon, DpadRightIcon, PlayIcon, PauseIcon, ResetIcon, CopyIcon, PasteIcon, DownloadIcon, FileIcon, LinkIcon, CheckboxIcon, PaletteIcon, NotesIcon, ChordDiagramIcon } from './Icons';
+import ChordDiagram from './ChordDiagram';
+import { getChordShape } from '../data/chordShapes';
 
 interface DraggableItemProps {
   item: BoardItem;
@@ -9,6 +11,7 @@ interface DraggableItemProps {
   onDuplicate: (id: string) => void;
   onEdit: (item: BoardItem, fragmentIndex?: number) => void;
   onOpenNotes: (item: BoardItem) => void;
+  onEditChordDiagram: (item: BoardItem) => void;
   onSendToBack: (id: string) => void;
   onToggleInventory: (item: BoardItem) => void;
   inventory: BoardItem[];
@@ -31,7 +34,7 @@ interface DraggableItemProps {
   hasOutgoingConnections?: boolean;
 }
 
-const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete, onDuplicate, onEdit, onOpenNotes, onSendToBack, onToggleInventory, inventory, boardRef, zoom, snapToGrid, gridSize, isMobileMode, isSelected, onSelect, selectedItemIds, connectingFromId, onConnectStart, onConnectComplete, setHoveredItemId, isHovered, canvasOffsetX = 0, canvasOffsetY = 0, setDragging, hasOutgoingConnections = false }) => {
+const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete, onDuplicate, onEdit, onOpenNotes, onEditChordDiagram, onSendToBack, onToggleInventory, inventory, boardRef, zoom, snapToGrid, gridSize, isMobileMode, isSelected, onSelect, selectedItemIds, connectingFromId, onConnectStart, onConnectComplete, setHoveredItemId, isHovered, canvasOffsetX = 0, canvasOffsetY = 0, setDragging, hasOutgoingConnections = false }) => {
   // Ajuste fino para la asimetría del sprite (EN PÍXELES) - SOLO TIENES QUE MODIFICAR ESTO
   const MARGENES_TEXTO = {
     izquierdo: 15,
@@ -590,6 +593,13 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
       }
     }
 
+    const applyChordDiagram = (nextText: string) => {
+      const nextShape = getChordShape(nextText);
+      // Solo reemplazamos el diagrama si el nuevo nombre coincide con la librería; si no,
+      // dejamos el diagrama existente intacto (puede estar editado a mano) en vez de borrarlo.
+      return nextShape ? { chordDiagram: nextShape } : {};
+    };
+
     // Check for Chords/Notes
     const noteMatch = currentText.match(/^([A-G][#b]?)(.*)$/);
     if (noteMatch) {
@@ -606,7 +616,8 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
       if (index !== -1) {
         const nextIndex = (index + (direction === 'up' ? 1 : -1) + 12) % 12;
         const nextRoot = useFlats ? FLAT_NOTES[nextIndex] : SHARP_NOTES[nextIndex];
-        onUpdate({ ...itemRef.current, text: nextRoot + suffix });
+        const nextText = nextRoot + suffix;
+        onUpdate({ ...itemRef.current, text: nextText, ...applyChordDiagram(nextText) });
       }
     }
   }, [onUpdate]);
@@ -777,7 +788,12 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
             transform: `translate(${item.textOffsetX || 0}px, ${item.textOffsetY || 0}px)`
           }}
         >
-          <div className={`flex items-center ${isEditingText || item.text || (item.textFragments && item.textFragments.length > 0) ? 'gap-2' : ''}`}>
+          <div className={`flex items-center ${isMusicItem && item.chordDiagram ? 'flex-col' : ''} ${isEditingText || item.text || (item.textFragments && item.textFragments.length > 0) ? 'gap-2' : ''}`}>
+            {isMusicItem && item.chordDiagram && (
+              <div className="pointer-events-none w-16 bg-white/90 p-1 pixel-content-box">
+                <ChordDiagram data={item.chordDiagram} color="#000000" bgColor="#FFFFFF" />
+              </div>
+            )}
             {isCheckboxItem && (
               <div
                 className={`w-6 h-6 border-2 border-current flex items-center justify-center cursor-pointer pointer-events-auto bg-white/10`}
@@ -946,6 +962,18 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
             <DpadDownIcon />
           </button>
         </>
+      )}
+      {isMusicItem && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onEditChordDiagram(item);
+          }}
+          className={`absolute -top-3 -right-3 z-20 pixel-button p-1 transition-opacity pointer-events-auto ${controlClasses}`}
+          title={item.chordDiagram ? "Editar Diagrama de Acorde" : "Crear Diagrama de Acorde"}
+        >
+          <ChordDiagramIcon />
+        </button>
       )}
     </div>
   );
