@@ -11,13 +11,21 @@ interface ChordDiagramProps {
 const STRING_COUNT = 6;
 const NUT_THRESHOLD = 4;
 const STRING_GAP = 24;
-const FRET_HEIGHT = 28;
+const FRET_HEIGHT = 34;
 const PAD_LEFT = 22;
 const PAD_RIGHT = 14;
 const PAD_BOTTOM = 14;
 const DOT_SIZE = 12;
 
-const ChordDiagram: React.FC<ChordDiagramProps> = ({ data, color = '#000000', bgColor = '#FFFFFF', className }) => {
+// Fixed LCARS accent palette. This component is a deliberately distinct,
+// special-purpose look (Star Trek LCARS) used only for the chord feature -
+// independent from the rest of the app's pixel-art theme.
+const LCARS_GOLD = '#FFCC66';
+const LCARS_PERIWINKLE = '#9999CC';
+const LCARS_LAVENDER = '#CC99CC';
+const LCARS_AMBER = '#CC6666';
+
+const ChordDiagram: React.FC<ChordDiagramProps> = ({ data, color = '#FF9966', bgColor = '#000000', className }) => {
   const { frets, fingers, barre } = data;
 
   const numericFrets = frets.filter((f): f is number => typeof f === 'number' && f > 0);
@@ -40,16 +48,26 @@ const ChordDiagram: React.FC<ChordDiagramProps> = ({ data, color = '#000000', bg
     <svg
       viewBox={`0 0 ${width} ${height}`}
       className={className}
-      style={{ width: '100%', height: 'auto', display: 'block', imageRendering: 'pixelated', overflow: 'visible' }}
+      style={{
+        width: '100%',
+        height: 'auto',
+        display: 'block',
+        overflow: 'visible',
+        fontFamily: "'Antonio', 'Arial Narrow', 'Helvetica Neue Condensed', sans-serif",
+      }}
     >
+      {/* LCARS accent frame */}
+      <rect x={0} y={0} width={width} height={height} rx={8} fill={bgColor} />
+      <rect x={1} y={1} width={width - 2} height={height - 2} rx={7} fill="none" stroke={color} strokeWidth={1.5} opacity={0.5} />
+
       {!showNut && (
-        <text x={PAD_LEFT - 14} y={padTop + 12} fontSize={13} fill={color} fontFamily="monospace" textAnchor="middle">
+        <text x={PAD_LEFT - 14} y={padTop + 12} fontSize={13} fill={LCARS_GOLD} fontWeight="bold" letterSpacing={0.5} textAnchor="middle">
           {startFret}
         </text>
       )}
 
       {showNut && (
-        <rect x={PAD_LEFT} y={padTop - 5} width={STRING_GAP * (STRING_COUNT - 1)} height={5} fill={color} />
+        <rect x={PAD_LEFT} y={padTop - 6} width={STRING_GAP * (STRING_COUNT - 1)} height={6} rx={3} fill={LCARS_GOLD} />
       )}
 
       {Array.from({ length: fretRows + 1 }).map((_, row) => (
@@ -60,26 +78,27 @@ const ChordDiagram: React.FC<ChordDiagramProps> = ({ data, color = '#000000', bg
             y={fretY(row) - 1}
             width={STRING_GAP * (STRING_COUNT - 1)}
             height={2}
-            fill={color}
+            fill={LCARS_GOLD}
+            opacity={0.75}
           />
         )
       ))}
 
       {Array.from({ length: STRING_COUNT }).map((_, i) => (
-        <rect key={`string-${i}`} x={stringX(i) - 1} y={padTop} width={2} height={FRET_HEIGHT * fretRows} fill={color} />
+        <rect key={`string-${i}`} x={stringX(i) - 1} y={padTop} width={2} height={FRET_HEIGHT * fretRows} fill={LCARS_PERIWINKLE} />
       ))}
 
       {frets.map((f, i) => {
         if (f === 'x') {
           return (
-            <text key={`x-${i}`} x={stringX(i)} y={padTop - 14} fontSize={14} fill={color} fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+            <text key={`x-${i}`} x={stringX(i)} y={padTop - 14} fontSize={14} fill={LCARS_AMBER} fontWeight="bold" textAnchor="middle">
               X
             </text>
           );
         }
         if (f === 0) {
           return (
-            <rect key={`o-${i}`} x={stringX(i) - 5} y={padTop - 24} width={10} height={10} fill="none" stroke={color} strokeWidth={2} />
+            <circle key={`o-${i}`} cx={stringX(i)} cy={padTop - 19} r={5} fill="none" stroke={LCARS_GOLD} strokeWidth={2} />
           );
         }
         return null;
@@ -97,7 +116,8 @@ const ChordDiagram: React.FC<ChordDiagramProps> = ({ data, color = '#000000', bg
             y={y}
             width={Math.abs(x2 - x1) + DOT_SIZE}
             height={DOT_SIZE}
-            fill={color}
+            rx={DOT_SIZE / 2}
+            fill={LCARS_LAVENDER}
           />
         );
       })()}
@@ -108,7 +128,17 @@ const ChordDiagram: React.FC<ChordDiagramProps> = ({ data, color = '#000000', bg
         if (row < 0 || row >= fretRows) return null;
         const y = fretY(row) + FRET_HEIGHT / 2;
         const x = stringX(i);
-        return <rect key={`dot-${i}`} x={x - DOT_SIZE / 2} y={y - DOT_SIZE / 2} width={DOT_SIZE} height={DOT_SIZE} fill={color} />;
+        return (
+          <rect
+            key={`dot-${i}`}
+            x={x - DOT_SIZE / 2}
+            y={y - DOT_SIZE / 2}
+            width={DOT_SIZE}
+            height={DOT_SIZE}
+            rx={DOT_SIZE / 2}
+            fill={color}
+          />
+        );
       })}
 
       {fingers && frets.map((f, i) => {
@@ -119,7 +149,7 @@ const ChordDiagram: React.FC<ChordDiagramProps> = ({ data, color = '#000000', bg
         const y = fretY(row) + FRET_HEIGHT / 2;
         const x = stringX(i);
         return (
-          <text key={`finger-${i}`} x={x} y={y + 4} fontSize={10} fill={bgColor} fontFamily="monospace" fontWeight="bold" textAnchor="middle">
+          <text key={`finger-${i}`} x={x} y={y + 4} fontSize={10} fill={bgColor} fontWeight="bold" textAnchor="middle">
             {fingerNum}
           </text>
         );

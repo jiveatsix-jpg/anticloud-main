@@ -10,7 +10,7 @@ interface AddChordModalProps {
 }
 
 const NOTES = ['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B'];
-const SUFFIXES = ['', 'm', '7', 'm7', 'maj7', 'sus4', 'sus2', 'dim', 'aug', '6', 'm6', '9', 'm9', 'maj9'];
+const SUFFIXES = ['', 'm', '7', 'm7', 'maj7', 'sus4', 'sus2', 'dim', 'aug', '6', 'm6', '9', 'm9', 'maj9', 'add9', 'madd9', 'add11', 'madd11'];
 
 const BASIC_COLORS = [
   '#FFFFFF', '#FFF1E8', '#FFCCAA', '#C2C3C7', '#5F574F', '#000000',
@@ -178,7 +178,7 @@ const AddChordModal: React.FC<AddChordModalProps> = ({ collections, onAdd, onClo
                 <div className="flex flex-wrap gap-1">
                   <button 
                     onClick={() => setSelectedRoot(null)}
-                    className={`pixel-button px-3 py-1 text-xs ${selectedRoot === null ? 'pixel-button-active' : ''}`}
+                    className={`pixel-button px-3 py-1.5 text-sm ${selectedRoot === null ? 'pixel-button-active' : ''}`}
                   >
                     TODOS
                   </button>
@@ -186,7 +186,7 @@ const AddChordModal: React.FC<AddChordModalProps> = ({ collections, onAdd, onClo
                     <button
                       key={note}
                       onClick={() => setSelectedRoot(note === selectedRoot ? null : note)}
-                      className={`pixel-button px-3 py-1 text-xs ${selectedRoot === note ? 'pixel-button-active' : ''}`}
+                      className={`pixel-button px-3 py-1.5 text-sm ${selectedRoot === note ? 'pixel-button-active' : ''}`}
                     >
                       {note}
                     </button>
@@ -195,7 +195,7 @@ const AddChordModal: React.FC<AddChordModalProps> = ({ collections, onAdd, onClo
                 <div className="flex flex-wrap gap-1 mt-1">
                   <button 
                     onClick={() => setSelectedSuffix(null)}
-                    className={`pixel-button px-3 py-1 text-xs ${selectedSuffix === null ? 'pixel-button-active' : ''}`}
+                    className={`pixel-button px-3 py-1.5 text-sm ${selectedSuffix === null ? 'pixel-button-active' : ''}`}
                   >
                     CUALQUIERA
                   </button>
@@ -203,7 +203,7 @@ const AddChordModal: React.FC<AddChordModalProps> = ({ collections, onAdd, onClo
                     <button
                       key={suffix}
                       onClick={() => setSelectedSuffix(suffix === selectedSuffix ? null : suffix)}
-                      className={`pixel-button px-3 py-1 text-xs ${selectedSuffix === suffix ? 'pixel-button-active' : ''}`}
+                      className={`pixel-button px-3 py-1.5 text-sm ${selectedSuffix === suffix ? 'pixel-button-active' : ''}`}
                     >
                       {suffix === '' ? 'MAJ' : suffix}
                     </button>

@@ -963,14 +963,14 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
         <div className={`absolute -top-3 -right-3 z-20 transition-opacity pointer-events-auto ${controlClasses}`}>
           {showChordDiagram && item.chordDiagram && (
             <div
-              className="absolute bottom-full right-0 mb-1 w-16 bg-white/90 p-1 pixel-content-box cursor-pointer"
+              className="absolute bottom-full right-0 mb-1 w-16 bg-black border-2 border-[#FF9966] rounded-[10px] p-1 shadow-[0_0_10px_rgba(255,153,102,0.3)] cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
                 onEditChordDiagram(item);
               }}
               title="Editar Diagrama de Acorde"
             >
-              <ChordDiagram data={item.chordDiagram} color="#000000" bgColor="#FFFFFF" />
+              <ChordDiagram data={item.chordDiagram} color="#FF9966" bgColor="#000000" />
             </div>
           )}
           <button
