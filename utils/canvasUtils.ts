@@ -11,7 +11,7 @@ interface BorderSlice { top: number; right: number; bottom: number; left: number
  * Box/Frame items come out visibly warped in exported captures despite looking
  * correct on screen.
  */
-const drawNineSlice = (
+export const drawNineSlice = (
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   slice: BorderSlice,

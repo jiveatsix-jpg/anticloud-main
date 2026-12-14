@@ -3,6 +3,7 @@ import { BoardItem, ItemType } from '../types';
 import { DeleteIcon, EditIcon, DuplicateIcon, SendToBackIcon, DpadUpIcon, DpadDownIcon, DpadLeftIcon, DpadRightIcon, PlayIcon, PauseIcon, ResetIcon, CopyIcon, PasteIcon, DownloadIcon, FileIcon, LinkIcon, CheckboxIcon, PaletteIcon, NotesIcon, ChordDiagramIcon } from './Icons';
 import ChordDiagram from './ChordDiagram';
 import { getChordShape } from '../data/chordShapes';
+import { drawNineSlice } from '../utils/canvasUtils';
 
 interface DraggableItemProps {
   item: BoardItem;
@@ -570,6 +571,51 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
   const isNineSliceItem = item.type === ItemType.Box;
   const isBoxItem = item.type === ItemType.Box;
 
+  // Renderizado 9-slice vía canvas: el `border-image` CSS deja costuras de 1px
+  // visibles entre los tramos al estirar un sprite pequeño con `pixelated`
+  // (limitación del navegador, no un bug nuestro). `drawNineSlice` ya dibuja
+  // los exports sin esa costura, así que reusamos la misma función en pantalla.
+  const nineSliceCanvasRef = useRef<HTMLCanvasElement>(null);
+  const nineSliceImgRef = useRef<{ url: string; img: HTMLImageElement } | null>(null);
+
+  const drawNineSliceCanvas = useCallback(() => {
+    const canvas = nineSliceCanvasRef.current;
+    const loaded = nineSliceImgRef.current;
+    if (!canvas || !loaded || loaded.url !== currentImageUrl) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.round(item.width));
+    const h = Math.max(1, Math.round(item.height));
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, w, h);
+    const s = item.borderSlice || (isFrameItem ? { top: 16, right: 16, bottom: 16, left: 16 } : { top: 18, right: 31, bottom: 24, left: 28 });
+    drawNineSlice(ctx, loaded.img, s, 0, 0, w, h, isNineSliceItem);
+  }, [currentImageUrl, item.width, item.height, item.borderSlice, isFrameItem, isNineSliceItem]);
+
+  useEffect(() => {
+    if (!isFrameItem && !isNineSliceItem) return;
+    if (nineSliceImgRef.current?.url === currentImageUrl) {
+      drawNineSliceCanvas();
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      nineSliceImgRef.current = { url: currentImageUrl, img };
+      drawNineSliceCanvas();
+    };
+    img.src = currentImageUrl;
+  }, [currentImageUrl, isFrameItem, isNineSliceItem, drawNineSliceCanvas]);
+
+  useEffect(() => {
+    drawNineSliceCanvas();
+  }, [drawNineSliceCanvas]);
+
   const handleCheckboxToggle = useCallback(() => {
     onUpdate({ ...item, checked: !item.checked });
   }, [item, onUpdate]);
@@ -758,14 +804,10 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
             };
             return (
               <>
-                <div
+                <canvas
+                  ref={nineSliceCanvasRef}
                   className="absolute inset-0 pointer-events-none"
-                  style={{
-                    borderStyle: 'solid',
-                    borderWidth: `${s.top}px ${s.right}px ${s.bottom}px ${s.left}px`,
-                    borderImage: `url("${currentImageUrl}") ${s.top} ${s.right} ${s.bottom} ${s.left} stretch`,
-                    imageRendering: 'pixelated',
-                  }}
+                  style={{ imageRendering: 'pixelated' }}
                 />
                 <div {...stripHandlers} className="absolute left-0 right-0 cursor-grab" style={{ top: 0, height: s.top, zIndex: 5 }} />
                 <div {...stripHandlers} className="absolute left-0 right-0 cursor-grab" style={{ bottom: 0, height: s.bottom, zIndex: 5 }} />
@@ -775,22 +817,12 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
             );
           })()
         ) : isNineSliceItem ? (
-          // Renderizado 9-slice con border-image CSS
-          (() => {
-            const s = item.borderSlice || { top: 18, right: 31, bottom: 24, left: 28 };
-            return (
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  borderStyle: 'solid',
-                  borderWidth: `${s.top}px ${s.right}px ${s.bottom}px ${s.left}px`,
-                  borderImage: `url("${currentImageUrl}") ${s.top} ${s.right} ${s.bottom} ${s.left} fill stretch`,
-                  imageRendering: 'pixelated',
-                  filter: activeBoxFilter,
-                }}
-              />
-            );
-          })()
+          // Renderizado 9-slice vía canvas (ver drawNineSliceCanvas más arriba)
+          <canvas
+            ref={nineSliceCanvasRef}
+            className="absolute inset-0 pointer-events-none"
+            style={{ imageRendering: 'pixelated', filter: activeBoxFilter }}
+          />
         ) : (
           !isPlainTextItem && <img src={currentImageUrl} alt="draggable item" className="w-full h-full pointer-events-none" referrerPolicy="no-referrer" style={{ filter: activeBoxFilter }} />
         )}
