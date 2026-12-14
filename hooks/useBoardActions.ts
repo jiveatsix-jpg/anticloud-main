@@ -152,7 +152,7 @@ export const useBoardActions = ({
     } else {
       createItem(250, 100);
     }
-  }, [activeBoardIndex, viewportRef, zoom, pixelSizeMultiplier, spriteSizeMultiplier, setActiveModal, setBoards, canvasOffsetX, canvasOffsetY]);
+  }, [activeBoardIndex, boards, viewportRef, zoom, pixelSizeMultiplier, spriteSizeMultiplier, setActiveModal, setBoards, pushHistory, canvasOffsetX, canvasOffsetY]);
 
   const handleBatchAddItems = useCallback((items: { type: ItemType, imageUrl: string, extraProps: Partial<BoardItem> }[]) => {
     setActiveModal(null);
@@ -211,7 +211,7 @@ export const useBoardActions = ({
     setBoards(prev => prev.map((board, index) => 
       index === activeBoardIndex ? { ...board, items: [...board.items, ...newBoardItems] } : board
     ));
-  }, [activeBoardIndex, viewportRef, zoom, setActiveModal, setBoards, canvasOffsetX, canvasOffsetY]);
+  }, [activeBoardIndex, boards, viewportRef, zoom, setActiveModal, setBoards, pushHistory, canvasOffsetX, canvasOffsetY]);
 
   const handleDuplicateSelected = useCallback(() => {
     const ids = selectedItemIds.length > 0 ? selectedItemIds : (selectedItemId ? [selectedItemId] : []);
@@ -237,18 +237,18 @@ export const useBoardActions = ({
       boardsCopy[activeBoardIndex] = { ...boardToUpdate, items: [...boardToUpdate.items, ...newItems] };
       return boardsCopy;
     });
-  }, [activeBoardIndex, selectedItemIds, selectedItemId, setBoards]);
+  }, [activeBoardIndex, boards, selectedItemIds, selectedItemId, setBoards, pushHistory]);
 
   const handleDeleteSelected = useCallback(() => {
     const ids = selectedItemIds.length > 0 ? selectedItemIds : (selectedItemId ? [selectedItemId] : []);
     if (ids.length === 0) return;
     if (pushHistory) pushHistory(boards);
-    setBoards(prev => prev.map((board, index) => 
+    setBoards(prev => prev.map((board, index) =>
       index === activeBoardIndex ? { ...board, items: board.items.filter(item => !ids.includes(item.id)) } : board
     ));
     setSelectedItemIds([]);
     if (selectedItemId && !selectedItemIds.length) setSelectedItemId(null);
-  }, [activeBoardIndex, selectedItemIds, selectedItemId, setBoards, setSelectedItemIds, setSelectedItemId]);
+  }, [activeBoardIndex, boards, selectedItemIds, selectedItemId, setBoards, setSelectedItemIds, setSelectedItemId, pushHistory]);
 
   const handleCopySelected = useCallback(() => {
     const ids = selectedItemIds.length > 0 ? selectedItemIds : (selectedItemId ? [selectedItemId] : []);
@@ -283,7 +283,7 @@ export const useBoardActions = ({
       boardsCopy[activeBoardIndex] = { ...boardToUpdate, items: [...boardToUpdate.items, ...newItems] };
       return boardsCopy;
     });
-  }, [activeBoardIndex, clipboard, setBoards]);
+  }, [activeBoardIndex, boards, clipboard, setBoards, pushHistory]);
 
   const handleBackgroundFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

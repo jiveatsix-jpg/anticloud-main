@@ -34,6 +34,7 @@ import { useUIState } from './hooks/useUIState';
 import { useCanvasEvents } from './hooks/useCanvasEvents';
 import { useBoardActions } from './hooks/useBoardActions';
 import { storage } from './utils/storageUtils';
+import { isValidBoard } from './utils/boardUtils';
 
 const App: React.FC = () => {
   const {
@@ -128,7 +129,23 @@ const App: React.FC = () => {
         const result = e.target?.result as string;
         const parsed = JSON.parse(result);
 
-        if (parsed.boards) setBoards(parsed.boards);
+        // Validate each board's shape before trusting it as the new app state --
+        // an unvalidated `setBoards` here would happily store a malformed board
+        // (missing `items`, wrong types, etc.) that then crashes rendering or
+        // later board operations instead of failing loudly at import time.
+        if (parsed.boards) {
+          if (!Array.isArray(parsed.boards)) {
+            throw new Error('El campo "boards" del disquete no es una lista de pizarras.');
+          }
+          const validBoards = parsed.boards.filter(isValidBoard);
+          if (validBoards.length === 0) {
+            throw new Error('El disquete no contiene ninguna pizarra válida.');
+          }
+          setBoards(validBoards);
+          if (validBoards.length !== parsed.boards.length) {
+            console.warn(`ANTI_CLOUD: Se descartaron ${parsed.boards.length - validBoards.length} pizarra(s) inválida(s) del disquete.`);
+          }
+        }
         if (parsed.pixelImages) setPixelImages(parsed.pixelImages);
         if (parsed.spriteImages) setSpriteImages(parsed.spriteImages);
         if (parsed.inventory) setInventory(parsed.inventory);

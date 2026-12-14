@@ -219,6 +219,17 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
     itemRef.current = item;
   }, [item]);
 
+  // `onUpdate` is recreated on every parent render (BoardCanvas passes a fresh
+  // inline closure), which itself happens on every mousemove over the canvas
+  // (mouse coordinate tracking). Ticking intervals below must not depend on
+  // `onUpdate`'s identity directly, or a mouse move more frequent than the
+  // tick period tears down and recreates the interval before it ever fires --
+  // freezing Timer/Clock items while the user is moving the mouse.
+  const onUpdateRef = useRef(onUpdate);
+  useEffect(() => {
+    onUpdateRef.current = onUpdate;
+  }, [onUpdate]);
+
   // MOTOR RÍTMICO ULTRA-SIMPLIFICADO
   useEffect(() => {
     itemRef.current = item;
@@ -491,7 +502,7 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
           ? (currentItem.timerValue || 0) + 1
           : (currentItem.timerValue || 0) - 1;
 
-        onUpdate({
+        onUpdateRef.current({
           ...currentItem,
           timerValue: newValue,
           text: formatTime(newValue)
@@ -499,7 +510,7 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
       }, 1000);
       return () => clearInterval(intervalId);
     }
-  }, [item.type, item.isTimerRunning, onUpdate]);
+  }, [item.type, item.isTimerRunning]);
 
   const formatClockTime = (date: Date) => {
     const pad = (n: number) => n.toString().padStart(2, '0');
@@ -509,14 +520,14 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
   useEffect(() => {
     if (item.type === ItemType.Clock) {
       const intervalId = setInterval(() => {
-        onUpdate({
+        onUpdateRef.current({
           ...itemRef.current,
           text: formatClockTime(new Date())
         });
       }, 1000);
       return () => clearInterval(intervalId);
     }
-  }, [item.type, onUpdate]);
+  }, [item.type]);
 
   const handleTimerToggle = () => {
     onUpdate({ ...item, isTimerRunning: !item.isTimerRunning });
