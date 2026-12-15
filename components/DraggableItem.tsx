@@ -995,7 +995,7 @@ const DraggableItem: React.FC<DraggableItemProps> = ({ item, onUpdate, onDelete,
               if (isMusicItem) transposeMusic('down');
               else if (isCounterItem) handleCounterChange(-1);
             }}
-            className={`absolute -bottom-3 -right-3 z-20 pixel-button p-1 transition-opacity pointer-events-auto ${controlClasses}`}
+            className={`absolute -bottom-3 -left-3 z-20 pixel-button p-1 transition-opacity pointer-events-auto ${controlClasses}`}
             title={isMusicItem ? "Bajar Tonalidad" : "Disminuir Contador"}
           >
             <DpadDownIcon />
